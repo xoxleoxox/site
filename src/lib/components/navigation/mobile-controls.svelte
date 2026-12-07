@@ -33,7 +33,7 @@
   const compact_control = $derived(
     chrome.content_active ? 'return' : 'navigation',
   )
-  const has_toc = $derived(chrome.toc.length > 0)
+  const has_toc = $derived(chrome.toc_enabled && chrome.toc.length > 0)
   const navigation_open = $derived(
     rail_panel_expanded && active_panel === 'navigation',
   )

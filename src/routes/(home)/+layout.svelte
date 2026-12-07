@@ -23,6 +23,7 @@
     content_active: false,
     stage_progress: 0,
     toc: (page.data as PageData).toc,
+    toc_enabled: false,
   })
 
   set_page_chrome(chrome)

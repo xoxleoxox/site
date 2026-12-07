@@ -19,7 +19,7 @@
   role="group"
   aria-label={i18n.t('page_tools')}
 >
-  {#if chrome.toc.length}
+  {#if chrome.toc_enabled && chrome.toc.length}
     <RailCell>
       <TocPopover entries={chrome.toc} />
     </RailCell>

@@ -26,6 +26,7 @@
     content_active: true,
     stage_progress: 1,
     toc: [],
+    toc_enabled: true,
   })
   const page_toc = $derived(
     ((page.data as { toc?: HeadingEntry[] }).toc ?? []) as HeadingEntry[],
