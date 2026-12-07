@@ -84,10 +84,10 @@
     title={i18n.t('language_switch', { language: next_label })}
     onclick={cycle}
   >
-    <span class="i-ri-translate-2" aria-hidden="true"></span>
     <span class="language-code" aria-hidden="true"
       >{locale_state.current.toUpperCase()}</span
     >
+    <span class="i-ri-translate-2" aria-hidden="true"></span>
   </button>
 {:else}
   <div
@@ -105,8 +105,8 @@
       title={i18n.t('language_label')}
       onclick={toggle}
     >
-      <span class="i-ri-translate-2" aria-hidden="true"></span>
       <span class="language-label">{current_label}</span>
+      <span class="i-ri-translate-2" aria-hidden="true"></span>
     </button>
 
     {#if open}
