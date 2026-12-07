@@ -59,6 +59,15 @@ const zh = {
   alert_warning: '警告',
   language_label: '语言',
   language_switch: '切换语言至{language}',
+  error_code: '404',
+  error_title: '这一页不在这里',
+  error_body: '可能是链接旧了，或者地址打错了一个字。',
+  error_home: '回首页',
+  error_records: '去看看记录',
+  error_fragment: '去看看奥尔特云',
+  entry_prev: '上一篇',
+  entry_next: '下一篇',
+  entry_nav: '相邻文章',
 }
 
 export type MessageKey = keyof typeof zh
@@ -122,6 +131,15 @@ const en: Record<MessageKey, string> = {
   alert_warning: 'Warning',
   language_label: 'Language',
   language_switch: 'Switch language to {language}',
+  error_code: '404',
+  error_title: 'This page is not here',
+  error_body: 'The link may be stale, or one character off.',
+  error_home: 'Back home',
+  error_records: 'Browse the records',
+  error_fragment: 'Browse the Oort Cloud',
+  entry_prev: 'Previous',
+  entry_next: 'Next',
+  entry_nav: 'More entries',
 }
 
 const ja: Record<MessageKey, string> = {
@@ -183,6 +201,15 @@ const ja: Record<MessageKey, string> = {
   alert_warning: '警告',
   language_label: '言語',
   language_switch: '言語を{language}に切り替え',
+  error_code: '404',
+  error_title: 'このページはここにありません',
+  error_body: 'リンクが古いか、アドレスが一文字ちがうのかもしれません。',
+  error_home: 'ホームへ',
+  error_records: '記録を見る',
+  error_fragment: 'オールトの雲を見る',
+  entry_prev: '前の記事',
+  entry_next: '次の記事',
+  entry_nav: '前後の記事',
 }
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {

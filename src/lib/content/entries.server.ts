@@ -169,12 +169,23 @@ export async function entry_page(collection: EntryCollection, id: string) {
   ])
   if (!entry) return undefined
 
-  const summary = entry_index(entries).find(
+  const indexed = entry_index(entries)
+  const position = indexed.findIndex(
     (current) => current.collection === collection && current.id === id,
   )
-  if (!summary) return undefined
+  if (position < 0) return undefined
+
+  // entry_index() is newest-first, so the item after this one is older.
+  const neighbour = (offset: number) => {
+    const found = indexed[position + offset]
+    return found
+      ? { collection: found.collection, id: found.id, title: found.title }
+      : undefined
+  }
 
   return {
     document: entry.document,
+    next: neighbour(-1),
+    previous: neighbour(1),
   }
 }

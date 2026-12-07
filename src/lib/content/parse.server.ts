@@ -26,7 +26,7 @@ const markdown_parser = createMarkdownParser({
     inline_components(),
     markdown_normalization(),
     attributes(),
-    footnotes({ label: '脚注' }),
+    footnotes(),
     headings(),
     math(),
     punctuation(),

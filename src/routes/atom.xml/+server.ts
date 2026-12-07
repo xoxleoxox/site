@@ -1,6 +1,6 @@
 import { feed_data } from '$lib/content/feed.server'
 import { site_url } from '$lib/navigation/site-url.server'
-import { escape_xml, feed_iso_date } from '$lib/server/xml'
+import { cdata, escape_xml, feed_iso_date } from '$lib/server/xml'
 import type { RequestHandler } from '@sveltejs/kit'
 
 export const prerender = false
@@ -10,7 +10,8 @@ const cache_control = import.meta.env.DEV
   : 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
 
 export const GET: RequestHandler = async ({ url }) => {
-  const { entries, site } = await feed_data()
+  const origin = site_url('/', url).replace(/\/$/, '')
+  const { entries, site } = await feed_data(origin)
   const feed_url = site_url('/atom.xml', url)
   const home_url = site_url('/', url)
   const updated = feed_iso_date(
@@ -27,6 +28,7 @@ export const GET: RequestHandler = async ({ url }) => {
     <published>${feed_iso_date(entry.published)}</published>
     <updated>${feed_iso_date(entry.updated)}</updated>
     <summary type="text">${escape_xml(entry.summary)}</summary>
+    <content type="html">${cdata(entry.content)}</content>
   </entry>`
     })
     .join('\n')

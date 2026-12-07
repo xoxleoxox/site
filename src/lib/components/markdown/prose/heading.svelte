@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { get_locale } from '$lib/i18n/context'
   import type { Snippet } from 'svelte'
 
   interface Props extends Record<string, unknown> {
@@ -15,7 +16,11 @@
     id,
     ...attributes
   }: Props = $props()
+  const i18n = get_locale()
   const tag = $derived(`h${Math.min(6, Math.max(1, depth))}`)
+  // The footnote heading is emitted without text so its label follows the UI
+  // language instead of being frozen into the parsed document.
+  const is_footnotes = $derived('data-footnotes-heading' in attributes)
 </script>
 
 <svelte:element
@@ -25,7 +30,9 @@
   {id}
   data-heading-depth={depth}
 >
-  {#if id}
+  {#if is_footnotes}
+    <span class="heading-text">{i18n.t('footnote_label')}</span>
+  {:else if id}
     <a class="heading-link" href={`#${id}`}>
       <span class="heading-text">{@render children?.()}</span>
       <span aria-hidden="true" class="heading-anchor i-ri-hashtag"></span>

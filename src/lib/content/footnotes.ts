@@ -40,7 +40,7 @@ function is_footnote_ref(node: Node) {
 }
 
 export default defineComarkPlugin<Options>((options = {}) => {
-  const { back_ref = '↩', label = '脚注' } = options
+  const { back_ref = '↩' } = options
 
   return {
     name: 'footnotes',
@@ -106,7 +106,9 @@ export default defineComarkPlugin<Options>((options = {}) => {
         'section',
         { class: 'footnotes' },
         ['hr', {}],
-        ['h2', { id: 'footnotes' }, label],
+        // No text label: the heading is localized at render time so the same
+        // parsed document can be shown in any language.
+        ['h2', { id: 'footnotes', 'data-footnotes-heading': '' }, ''],
         ['ol', { class: 'footnotes-list' }, ...items],
       ] satisfies Node)
     },
