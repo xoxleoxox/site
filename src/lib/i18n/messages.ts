@@ -70,6 +70,8 @@ const zh = {
   entry_nav: '相邻文章',
   reading_progress: '阅读进度',
   toc_toggle: '目录',
+  reading_time: '约 {minutes} 分钟',
+  updated_on: '更新于 {date}',
 }
 
 export type MessageKey = keyof typeof zh
@@ -144,6 +146,8 @@ const en: Record<MessageKey, string> = {
   entry_nav: 'More entries',
   reading_progress: 'Reading progress',
   toc_toggle: 'Contents',
+  reading_time: '{minutes} min read',
+  updated_on: 'Updated {date}',
 }
 
 const ja: Record<MessageKey, string> = {
@@ -216,6 +220,8 @@ const ja: Record<MessageKey, string> = {
   entry_nav: '前後の記事',
   reading_progress: '読書の進み具合',
   toc_toggle: '目次',
+  reading_time: '約 {minutes} 分',
+  updated_on: '{date} 更新',
 }
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {
