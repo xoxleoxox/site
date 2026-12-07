@@ -6,6 +6,7 @@
   import RailAction from './rail-action.svelte'
   import RailCell from './rail-cell.svelte'
   import ThemeCycle from './theme-cycle.svelte'
+  import TocPopover from './toc-popover.svelte'
 
   const chrome = get_page_chrome()
   const i18n = get_locale()
@@ -18,6 +19,11 @@
   role="group"
   aria-label={i18n.t('page_tools')}
 >
+  {#if chrome.toc.length}
+    <RailCell>
+      <TocPopover entries={chrome.toc} />
+    </RailCell>
+  {/if}
   <RailCell>
     <ThemeCycle />
   </RailCell>

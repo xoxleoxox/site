@@ -1,5 +1,6 @@
 <script lang="ts">
   import Giscus from '$lib/components/comments/giscus.svelte'
+  import ReadingProgress from '$lib/components/layout/reading-progress.svelte'
   import Content from '$lib/components/markdown/document.svelte'
   import { entry_path, type EntryCollection } from '$lib/content/entries'
   import { get_library_config } from '$lib/content/library'
@@ -29,10 +30,18 @@
     pick_localized(library.current.entries[collection]),
   )
   const collection_href = $derived(site_href(entry_path(collection)))
+  let article: HTMLElement | undefined = $state()
 </script>
 
+<ReadingProgress target={article} />
+
 <ReadingPlane kind={collection}>
-  <article id="content" class="entry-detail" data-collection={collection}>
+  <article
+    bind:this={article}
+    id="content"
+    class="entry-detail"
+    data-collection={collection}
+  >
     <EntryHeader
       back_href={collection_href}
       back_label={collection_config.title}

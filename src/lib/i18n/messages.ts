@@ -68,6 +68,8 @@ const zh = {
   entry_prev: '上一篇',
   entry_next: '下一篇',
   entry_nav: '相邻文章',
+  reading_progress: '阅读进度',
+  toc_toggle: '目录',
 }
 
 export type MessageKey = keyof typeof zh
@@ -140,6 +142,8 @@ const en: Record<MessageKey, string> = {
   entry_prev: 'Previous',
   entry_next: 'Next',
   entry_nav: 'More entries',
+  reading_progress: 'Reading progress',
+  toc_toggle: 'Contents',
 }
 
 const ja: Record<MessageKey, string> = {
@@ -210,6 +214,8 @@ const ja: Record<MessageKey, string> = {
   entry_prev: '前の記事',
   entry_next: '次の記事',
   entry_nav: '前後の記事',
+  reading_progress: '読書の進み具合',
+  toc_toggle: '目次',
 }
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {
