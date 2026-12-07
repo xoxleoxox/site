@@ -1,11 +1,13 @@
 <script lang="ts">
   import type { Friend } from '$lib/content/schema'
+  import { get_locale } from '$lib/i18n/context'
 
   interface Props {
     friends: Friend[]
   }
 
   let { friends }: Props = $props()
+  const i18n = get_locale()
 
   function reveal_avatar(image: HTMLImageElement) {
     const reveal = () => {
@@ -20,7 +22,7 @@
   }
 </script>
 
-<section class="friend-list" aria-label="朋友列表">
+<section class="friend-list" aria-label={i18n.t('friends_label')}>
   <ul>
     {#each friends as friend (friend.link)}
       <li>

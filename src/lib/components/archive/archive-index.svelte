@@ -3,15 +3,17 @@
   import Content from '$lib/components/markdown/document.svelte'
   import type { EntryCollection } from '$lib/content/entries'
   import type { EntryIndexDocument } from '$lib/content/schema'
+  import { get_locale } from '$lib/i18n/context'
+  import type { MessageKey } from '$lib/i18n/messages'
   import type { Snippet } from 'svelte'
 
   import IndexHeader from './index-header.svelte'
   import Pagination from './pagination.svelte'
   import ReadingPlane from './reading-plane.svelte'
 
-  const empty_messages: Record<EntryCollection, string> = {
-    records: '当前没有可供检索的记录。',
-    fragment: '当前没有可显示的文字。',
+  const empty_messages: Record<EntryCollection, MessageKey> = {
+    records: 'empty_records',
+    fragment: 'empty_fragment',
   }
 
   interface Props {
@@ -26,7 +28,8 @@
 
   let { children, document, kind, page, page_count, path, total }: Props =
     $props()
-  const empty_message = $derived(empty_messages[kind])
+  const i18n = get_locale()
+  const empty_message = $derived(i18n.t(empty_messages[kind]))
 </script>
 
 <ReadingPlane {kind}>

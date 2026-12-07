@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { get_locale } from '$lib/i18n/context'
+
   interface Props extends Record<string, unknown> {
     'aria-label'?: string
     'checked'?: boolean
@@ -13,13 +15,15 @@
     type,
     ...attributes
   }: Props = $props()
+  const i18n = get_locale()
 </script>
 
 {#if type === 'checkbox'}
   <span class="task-checkbox" data-checked={checked}>
     <input
       {...attributes}
-      aria-label={aria_label ?? (checked ? '已完成' : '未完成')}
+      aria-label={aria_label ??
+        (checked ? i18n.t('input_done') : i18n.t('input_todo'))}
       {checked}
       {disabled}
       {type}

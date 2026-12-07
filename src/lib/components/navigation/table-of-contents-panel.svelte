@@ -2,6 +2,7 @@
   import { observe_active_heading } from '$lib/browser/active-heading'
   import { compact_viewport_query } from '$lib/browser/viewport'
   import type { HeadingEntry } from '$lib/content/headings'
+  import { get_locale } from '$lib/i18n/context'
 
   import TocList from './toc-list.svelte'
 
@@ -11,6 +12,7 @@
   }
 
   let { entries, on_close }: Props = $props()
+  const i18n = get_locale()
   let active_index = $state(0)
 
   const observe_panel = $derived.by(() => {
@@ -41,8 +43,8 @@
   })
 </script>
 
-<nav class="toc-panel" aria-label="本页目录" {@attach observe_panel}>
-  <p class="label">本页目录</p>
+<nav class="toc-panel" aria-label={i18n.t('toc_label')} {@attach observe_panel}>
+  <p class="label">{i18n.t('toc_label')}</p>
   <TocList {entries} {active_index} variant="panel" on_select={on_close} />
 </nav>
 

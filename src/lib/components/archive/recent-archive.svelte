@@ -4,30 +4,40 @@
     type CollectionLabel,
     type EntryCollection,
   } from '$lib/content/entries'
+  import type { Localized } from '$lib/content/localized'
+  import { pick_localized } from '$lib/content/localized'
   import type { EntrySummary } from '$lib/content/relations'
+  import { get_locale } from '$lib/i18n/context'
   import { site_href } from '$lib/navigation/path'
 
   import ArchiveList from './archive-list.svelte'
   import { format_published_date } from './date'
 
   interface Props {
-    collection_labels: Record<EntryCollection, CollectionLabel>
+    collection_labels: Record<EntryCollection, Localized<CollectionLabel>>
     items: EntrySummary[]
   }
 
   let { collection_labels, items }: Props = $props()
 
   const browse_collection = 'fragment' satisfies EntryCollection
+  const i18n = get_locale()
+  const labels = $derived({
+    records: pick_localized(collection_labels.records),
+    fragment: pick_localized(collection_labels.fragment),
+  })
 </script>
 
 <section class="recent-archive" aria-labelledby="recent-archive-title">
   <header class="recent-head">
     <div>
-      <p class="micro-label">近期归档</p>
-      <h2 id="recent-archive-title">最新内容</h2>
+      <p class="micro-label">{i18n.t('recent_label')}</p>
+      <h2 id="recent-archive-title">{i18n.t('latest_title')}</h2>
     </div>
     <a href={site_href(entry_path(browse_collection))}
-      >查看{collection_labels[browse_collection].title}</a
+      >{i18n.t('view_collection', {
+        title: labels[browse_collection].title,
+      })}</a
     >
   </header>
 
@@ -45,7 +55,7 @@
                   >{format_published_date(item.published)}</time
                 >
                 <span class="recent-kind"
-                  >{collection_labels[item.collection].meta_label}</span
+                  >{labels[item.collection].meta_label}</span
                 >
               </div>
               <h3>{item.title}</h3>
@@ -56,7 +66,7 @@
       {/each}
     </ArchiveList>
   {:else}
-    <p class="recent-empty">暂时没有可显示的内容。</p>
+    <p class="recent-empty">{i18n.t('empty_content')}</p>
   {/if}
 </section>
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { lock_page_scroll } from '$lib/browser/page-lock'
+  import { get_locale } from '$lib/i18n/context'
   import { flushSync as flush_sync } from 'svelte'
 
   import MenuPanel from './panel.svelte'
@@ -11,6 +12,7 @@
 
   const { id = 'site-menu' }: Props = $props()
   const menu = get_menu_state()
+  const i18n = get_locale()
   let dialog: HTMLDialogElement | undefined
   let closing = $state(false)
   let close_timer: number | undefined
@@ -93,7 +95,7 @@
   {id}
   class="menu"
   class:is-closing={closing}
-  aria-label="站点菜单"
+  aria-label={i18n.t('site_menu')}
   aria-modal="true"
   oncancel={handle_cancel}
   onclose={handle_close}
@@ -101,7 +103,7 @@
   <div aria-hidden="true" class="menu-veil"></div>
   <button
     type="button"
-    aria-label="关闭菜单"
+    aria-label={i18n.t('menu_close')}
     class="dismiss"
     tabindex="-1"
     onpointerdown={track_dismiss_pointer}

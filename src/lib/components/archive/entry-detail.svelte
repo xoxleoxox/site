@@ -3,6 +3,7 @@
   import Content from '$lib/components/markdown/document.svelte'
   import { entry_path, type EntryCollection } from '$lib/content/entries'
   import { get_library_config } from '$lib/content/library'
+  import { pick_localized } from '$lib/content/localized'
   import type { EntryDocument, SiteConfig } from '$lib/content/schema'
   import { site_href } from '$lib/navigation/path'
 
@@ -19,7 +20,9 @@
 
   let { comments, collection, document }: Props = $props()
   const library = get_library_config()
-  const collection_config = $derived(library.current.entries[collection])
+  const collection_config = $derived(
+    pick_localized(library.current.entries[collection]),
+  )
   const collection_href = $derived(site_href(entry_path(collection)))
 </script>
 

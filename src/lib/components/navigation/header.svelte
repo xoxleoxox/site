@@ -1,20 +1,30 @@
 <script lang="ts">
+  import { get_locale } from '$lib/i18n/context'
+
   import DesktopActions from './desktop-actions.svelte'
   import MenuTrigger from './header/menu-trigger.svelte'
   import HomeBrand from './home-brand.svelte'
+  import LanguageSwitch from './language-switch.svelte'
   import { get_menu_state } from './menu/state'
   import MobileControls from './mobile-controls.svelte'
 
   const menu = get_menu_state()
+  const i18n = get_locale()
 </script>
 
 <header class="header">
   <div class="inner">
     <HomeBrand />
-    <MenuTrigger
-      is_open={menu.is_open}
-      on_open={() => (menu.is_open = true)}
-    />
+    <div class="actions">
+      <LanguageSwitch />
+      <MenuTrigger
+        is_open={menu.is_open}
+        label={i18n.t('menu_label')}
+        open_label={i18n.t('menu_open')}
+        close_label={i18n.t('menu_close')}
+        on_open={() => (menu.is_open = true)}
+      />
+    </div>
   </div>
 </header>
 
@@ -85,6 +95,13 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+  }
+
+  .actions {
+    display: flex;
+    height: 100%;
+    flex: none;
+    align-items: stretch;
   }
 
   @media (width < 40rem) {

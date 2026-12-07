@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { get_locale } from '$lib/i18n/context'
   import type { Snippet } from 'svelte'
 
   interface Props extends Record<string, unknown> {
@@ -14,10 +15,12 @@
   let {
     children,
     class: class_name,
-    label = '图片',
+    label,
     layout = 'scroll',
     ...attributes
   }: Props = $props()
+  const i18n = get_locale()
+  const gallery_label = $derived(label ?? i18n.t('gallery_image'))
 
   const active_layout = $derived(
     (layouts as readonly string[]).includes(layout)
@@ -149,7 +152,7 @@
     class={['gallery', class_name].filter(Boolean).join(' ')}
     data-layout={active_layout}
     role="group"
-    aria-label={label}
+    aria-label={gallery_label}
     tabindex={active_layout === 'scroll' ? 0 : undefined}
     onscroll={measure}
   >
@@ -160,7 +163,7 @@
     <button
       type="button"
       class="gallery-arrow previous"
-      aria-label="上一张"
+      aria-label={i18n.t('gallery_prev')}
       disabled={!can_previous}
       onclick={() => scroll_by(-1)}
     >
@@ -169,7 +172,7 @@
     <button
       type="button"
       class="gallery-arrow next"
-      aria-label="下一张"
+      aria-label={i18n.t('gallery_next')}
       disabled={!can_next}
       onclick={() => scroll_by(1)}
     >

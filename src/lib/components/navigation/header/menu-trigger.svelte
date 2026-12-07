@@ -3,9 +3,19 @@
     is_open: boolean
     on_open: () => void
     controls?: string
+    label: string
+    open_label: string
+    close_label: string
   }
 
-  const { is_open, on_open, controls = 'site-menu' }: Props = $props()
+  const {
+    is_open,
+    on_open,
+    controls = 'site-menu',
+    label,
+    open_label,
+    close_label,
+  }: Props = $props()
 </script>
 
 <button
@@ -14,11 +24,11 @@
   aria-controls={controls}
   aria-expanded={is_open}
   aria-haspopup="dialog"
-  aria-label={is_open ? '关闭菜单' : '打开菜单'}
-  title={is_open ? '关闭菜单' : '打开菜单'}
+  aria-label={is_open ? close_label : open_label}
+  title={is_open ? close_label : open_label}
   onclick={on_open}
 >
-  <span class="label">导航</span>
+  <span class="label">{label}</span>
   <span class="i-ri-compass-line" aria-hidden="true"></span>
 </button>
 

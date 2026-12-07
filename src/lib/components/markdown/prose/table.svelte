@@ -1,5 +1,6 @@
 <script lang="ts">
   import ScrollbarIndicator from '$lib/components/layout/scrollbar-indicator.svelte'
+  import { get_locale } from '$lib/i18n/context'
   import type { Snippet } from 'svelte'
 
   import CopyButton from './copy-button.svelte'
@@ -16,7 +17,12 @@
     class: class_name,
     ...attributes
   }: Props = $props()
-  const table_label = $derived(caption ? `${caption}表格` : '数据表格')
+  const i18n = get_locale()
+  const table_label = $derived(
+    caption
+      ? i18n.t('table_caption', { caption })
+      : i18n.t('table_label'),
+  )
   let table: HTMLTableElement | undefined = $state()
   let table_scroll: HTMLDivElement | undefined = $state()
 
@@ -45,7 +51,7 @@
   </div>
   <div class="table-tools">
     {#if caption}<span class="caption-text">{caption}</span>{/if}
-    <CopyButton label="复制表格" value={table_text} />
+    <CopyButton label={i18n.t('copy_table')} value={table_text} />
   </div>
 </div>
 {#if table_scroll}

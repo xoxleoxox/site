@@ -1,12 +1,14 @@
 <script lang="ts">
   import { scroll_to_top } from '$lib/browser/scroll'
   import { get_page_chrome } from '$lib/components/layout/page-chrome'
+  import { get_locale } from '$lib/i18n/context'
 
   import RailAction from './rail-action.svelte'
   import RailCell from './rail-cell.svelte'
   import ThemeCycle from './theme-cycle.svelte'
 
   const chrome = get_page_chrome()
+  const i18n = get_locale()
 </script>
 
 <div
@@ -14,7 +16,7 @@
   class="desktop-actions"
   inert={!chrome.content_active}
   role="group"
-  aria-label="页面工具"
+  aria-label={i18n.t('page_tools')}
 >
   <RailCell>
     <ThemeCycle />
@@ -22,7 +24,7 @@
   <RailCell>
     <RailAction
       icon="i-ri-arrow-up-line"
-      label="返回顶部"
+      label={i18n.t('back_to_top')}
       on_activate={scroll_to_top}
     />
   </RailCell>

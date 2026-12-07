@@ -1,12 +1,14 @@
 <script lang="ts">
+  import { get_locale } from '$lib/i18n/context'
+  import type { MessageKey } from '$lib/i18n/messages'
   import type { Snippet } from 'svelte'
 
-  const alert_labels: Record<string, string> = {
-    caution: '注意',
-    important: '重要',
-    note: '注记',
-    tip: '提示',
-    warning: '警告',
+  const alert_labels: Record<string, MessageKey> = {
+    caution: 'alert_caution',
+    important: 'alert_important',
+    note: 'alert_note',
+    tip: 'alert_tip',
+    warning: 'alert_warning',
   }
 
   interface Props extends Record<string, unknown> {
@@ -15,8 +17,13 @@
   }
 
   let { as: alert_type, children, ...attributes }: Props = $props()
+  const i18n = get_locale()
   const alert_label = $derived(
-    alert_type ? (alert_labels[alert_type] ?? alert_type) : '',
+    alert_type
+      ? (alert_labels[alert_type]
+        ? i18n.t(alert_labels[alert_type])
+        : alert_type)
+      : '',
   )
   const is_alert = $derived(
     alert_type !== undefined && alert_type in alert_labels,

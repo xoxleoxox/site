@@ -1,5 +1,6 @@
 <script lang="ts">
   import { reduced_motion } from '$lib/browser/reduced-motion'
+  import { get_locale } from '$lib/i18n/context'
   import type { Snippet } from 'svelte'
 
   interface Props extends Record<string, unknown> {
@@ -13,9 +14,11 @@
     children,
     class: class_name,
     open = false,
-    summary = '详情',
+    summary,
     ...attributes
   }: Props = $props()
+  const i18n = get_locale()
+  const summary_label = $derived(summary ?? i18n.t('details_summary'))
   let is_closing = $state(false)
   let pointer_origin: { x: number; y: number } | undefined
   const content_id = $props.id()
@@ -96,7 +99,7 @@
     onpointerdown={track_pointer}
     onclick={toggle_details}
   >
-    {summary}
+    {summary_label}
   </button>
   <div
     id={content_id}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { observe_active_heading } from '$lib/browser/active-heading'
   import type { HeadingEntry } from '$lib/content/headings'
+  import { get_locale } from '$lib/i18n/context'
 
   import TocList from './toc-list.svelte'
 
@@ -9,6 +10,7 @@
   }
 
   let { entries }: Props = $props()
+  const i18n = get_locale()
   let active_index = $state(0)
   let has_hover = $state(false)
   let toc_visible = $state(false)
@@ -100,7 +102,7 @@
 {#if entries.length}
   <aside
     class="toc-rail"
-    aria-label="本页目录"
+    aria-label={i18n.t('toc_label')}
     aria-hidden={!toc_visible}
     inert={!toc_visible}
     class:has-hover={has_hover}

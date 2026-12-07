@@ -1,5 +1,6 @@
 <script lang="ts">
   import ScrollbarIndicator from '$lib/components/layout/scrollbar-indicator.svelte'
+  import { get_locale } from '$lib/i18n/context'
   import type { Snippet } from 'svelte'
 
   import CopyButton from './copy-button.svelte'
@@ -13,6 +14,7 @@
 
   let { caption, children, filename, language, ...attributes }: Props =
     $props()
+  const i18n = get_locale()
   let pre: HTMLPreElement | undefined = $state()
   const code_caption = $derived(caption || filename)
 
@@ -31,7 +33,7 @@
   {/if}
   <figcaption class="code-tools">
     {#if code_caption}<span class="code-caption">{code_caption}</span>{/if}
-    <CopyButton label="复制代码" value={code_text} />
+    <CopyButton label={i18n.t('copy_code')} value={code_text} />
   </figcaption>
 </figure>
 

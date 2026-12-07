@@ -6,10 +6,12 @@ import {
   type EntryCollection,
   type EntryLink,
 } from './entries'
+import type { Localized } from './localized'
 import { page_count, paginate, read_content } from './query.server'
 import { entry_index } from './relations'
 import { entry_index_frontmatter_schema } from './schema'
 import { entry_source } from './sources.server'
+import { default_locale, locales, type Locale } from '$lib/i18n/locales'
 export { entry_source } from './sources.server'
 
 export async function all_entry_entries(): Promise<CollectionEntry[]> {
@@ -72,27 +74,44 @@ async function collection_document(collection: EntryCollection) {
   return document.document
 }
 
+async function localized_collection_document(
+  collection: EntryCollection,
+  locale: Locale,
+) {
+  const id = locale === default_locale ? collection : `${locale}/${collection}`
+  const document = await read_content(id, entry_index_frontmatter_schema)
+  if (!document) throw new Error(`Missing content/${id}.md.`)
+  return document.document
+}
+
 export type { CollectionLabel }
 
 export async function collection_labels(): Promise<
-  Record<EntryCollection, CollectionLabel>
+  Record<EntryCollection, Localized<CollectionLabel>>
 > {
   const labels = await Promise.all(
     entry_collections.map(async (collection) => {
-      const document = await collection_document(collection)
-      return [
-        collection,
-        {
-          meta_label: document.frontmatter.meta_label,
-          title: document.frontmatter.title,
-        },
-      ] as const
+      const documents = await Promise.all(
+        locales.map((locale) =>
+          localized_collection_document(collection, locale),
+        ),
+      )
+      const by_locale = Object.fromEntries(
+        locales.map((locale, index) => [
+          locale,
+          {
+            meta_label: documents[index]!.frontmatter.meta_label,
+            title: documents[index]!.frontmatter.title,
+          },
+        ]),
+      ) as Localized<CollectionLabel>
+      return [collection, by_locale] as const
     }),
   )
 
   return Object.fromEntries(labels) as Record<
     EntryCollection,
-    CollectionLabel
+    Localized<CollectionLabel>
   >
 }
 

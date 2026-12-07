@@ -2,6 +2,20 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // Runs before first paint so a saved English/Japanese choice never
+      // flashes the Chinese shell. Mirrors locale_boot_script in i18n.
+      ;(function () {
+        try {
+          var locale = localStorage.getItem('xoxleoxox.locale')
+          if (locale === 'en' || locale === 'ja' || locale === 'zh') {
+            document.documentElement.lang =
+              locale === 'zh' ? 'zh-CN' : locale
+            document.documentElement.dataset.locale = locale
+          }
+        } catch (error) {}
+      })()
+    </script>
     <meta name="color-scheme" content="light dark" />
     <meta
       name="theme-color"

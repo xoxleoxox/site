@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { get_locale } from '$lib/i18n/context'
   import { onMount } from 'svelte'
   import { fly } from 'svelte/transition'
 
@@ -31,6 +32,7 @@
     width,
     ...attributes
   }: Props = $props()
+  const i18n = get_locale()
 
   let image: HTMLImageElement | undefined = $state()
   let lightbox: HTMLDialogElement | undefined = $state()
@@ -204,12 +206,14 @@
       onerror={image_failed}
       onload={image_loaded}
     />
-    <span aria-hidden="true" class="media-failure">图片无法显示</span>
+    <span aria-hidden="true" class="media-failure">{i18n.t('img_failed')}</span>
     {#if src && media_state === 'ready'}
       <button
         type="button"
         class="media-zoom"
-        aria-label={alt ? `放大图片：${alt}` : '放大图片'}
+        aria-label={alt
+          ? i18n.t('img_zoom_alt', { alt })
+          : i18n.t('img_zoom')}
         onclick={open_lightbox}
       ></button>
     {/if}
@@ -217,7 +221,7 @@
   {#if title}<figcaption>{title}</figcaption>{/if}
   {#if media_state === 'failed'}
     <span class="sr-only" role="status"
-      >图片无法显示：{alt || '未提供替代文本'}</span
+      >{i18n.t('img_failed')}：{alt || i18n.t('img_missing_alt')}</span
     >
   {/if}
 </figure>
@@ -226,7 +230,9 @@
   <dialog
     bind:this={lightbox}
     class="lightbox"
-    aria-label={active_alt ? `图片预览：${active_alt}` : '图片预览'}
+    aria-label={active_alt
+      ? i18n.t('img_preview_alt', { alt: active_alt })
+      : i18n.t('img_preview')}
     onclick={lightbox_click}
     onkeydown={lightbox_keydown}
     onclose={() => {
@@ -237,7 +243,7 @@
     <button
       type="button"
       class="lightbox-close"
-      aria-label="关闭预览"
+      aria-label={i18n.t('img_close')}
       onclick={close_lightbox}
     >
       <span aria-hidden="true">×</span>
@@ -246,7 +252,7 @@
       <button
         type="button"
         class="lightbox-stage"
-        aria-label="关闭预览"
+        aria-label={i18n.t('img_close')}
         onclick={stage_click}
         ontouchstart={stage_touch_start}
         ontouchend={stage_touch_end}
@@ -266,7 +272,7 @@
         <button
           type="button"
           class="lightbox-arrow previous"
-          aria-label="上一张"
+          aria-label={i18n.t('img_prev')}
           disabled={!can_previous}
           onclick={() => navigate(-1)}
         >
@@ -275,7 +281,7 @@
         <button
           type="button"
           class="lightbox-arrow next"
-          aria-label="下一张"
+          aria-label={i18n.t('img_next')}
           disabled={!can_next}
           onclick={() => navigate(1)}
         >

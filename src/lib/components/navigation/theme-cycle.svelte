@@ -1,22 +1,23 @@
 <script lang="ts">
   import { reduced_motion } from '$lib/browser/reduced-motion'
-  import { get_site_config } from '$lib/content/site'
+  import { get_locale } from '$lib/i18n/context'
+  import type { MessageKey } from '$lib/i18n/messages'
   import { flushSync as flush_sync } from 'svelte'
   import { useTheme as use_theme } from 'svelte-themes'
 
   type ThemeMode = 'system' | 'light' | 'dark'
 
   const modes = [
-    { icon: 'i-ri-computer-line', label: '跟随系统', value: 'system' },
-    { icon: 'i-ri-sun-line', label: '浅色模式', value: 'light' },
-    { icon: 'i-ri-moon-line', label: '深色模式', value: 'dark' },
+    { icon: 'i-ri-computer-line', label: 'theme_system', value: 'system' },
+    { icon: 'i-ri-sun-line', label: 'theme_light', value: 'light' },
+    { icon: 'i-ri-moon-line', label: 'theme_dark', value: 'dark' },
   ] as const satisfies ReadonlyArray<{
     icon: string
-    label: string
+    label: MessageKey
     value: ThemeMode
   }>
 
-  const site = get_site_config()
+  const i18n = get_locale()
   const theme = use_theme()
   const active_index = $derived(
     Math.max(
@@ -27,7 +28,11 @@
   const active = $derived(modes[active_index]!)
   const next = $derived(modes[(active_index + 1) % modes.length]!)
   const label = $derived(
-    `${site.current.theme.label}：${active.label}。切换至${next.label}`,
+    i18n.t('theme_switch', {
+      label: i18n.t('theme_label'),
+      active: i18n.t(active.label),
+      next: i18n.t(next.label),
+    }),
   )
 
   function apply_theme(mode: ThemeMode) {

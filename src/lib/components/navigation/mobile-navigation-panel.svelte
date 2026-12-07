@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { get_site_config } from '$lib/content/site'
+  import { get_locale } from '$lib/i18n/context'
   import { site_href } from '$lib/navigation/path'
 
   interface Props {
@@ -9,6 +10,7 @@
 
   const { on_close }: Props = $props()
   const site = get_site_config()
+  const i18n = get_locale()
 
   function is_current(path: string) {
     const route = page.route.id
@@ -17,8 +19,8 @@
 </script>
 
 <div class="navigation-panel">
-  <nav aria-label="站点导航">
-    <p class="label">站点导航</p>
+  <nav aria-label={i18n.t('site_nav')}>
+    <p class="label">{i18n.t('site_nav')}</p>
     <ul class="entries">
       {#each site.current.menu.entries as entry}
         <li>

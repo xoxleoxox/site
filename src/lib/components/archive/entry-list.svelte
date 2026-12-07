@@ -1,6 +1,7 @@
 <script lang="ts">
   import { entry_path, type EntryCollection } from '$lib/content/entries'
   import { get_library_config } from '$lib/content/library'
+  import { pick_localized } from '$lib/content/localized'
   import type { EntrySummary } from '$lib/content/relations'
   import { site_href } from '$lib/navigation/path'
 
@@ -38,7 +39,10 @@
               >{format_published_date(entry.published)}</time
             >
             {#if show_collection}
-              <span>{library.current.entries[entry.collection].title}</span>
+              <span
+                >{pick_localized(library.current.entries[entry.collection])
+                  .title}</span
+              >
             {/if}
           </div>
           <h2>{entry.title}</h2>

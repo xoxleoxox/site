@@ -1,5 +1,6 @@
 <script lang="ts">
   import { copy_text } from '$lib/browser/clipboard'
+  import { get_locale } from '$lib/i18n/context'
   import { onDestroy } from 'svelte'
 
   interface Props {
@@ -10,6 +11,7 @@
   type CopyState = 'copied' | 'failed' | 'idle'
 
   let { label, value }: Props = $props()
+  const i18n = get_locale()
   let state = $state<CopyState>('idle')
   let reset_timer: ReturnType<typeof setTimeout> | undefined
   const status_id = $props.id()
@@ -17,13 +19,17 @@
   onDestroy(() => clearTimeout(reset_timer))
 
   const button_label = $derived(
-    state === 'copied' ? '已复制' : state === 'failed' ? '重试' : label,
+    state === 'copied'
+      ? i18n.t('copy_copied')
+      : state === 'failed'
+        ? i18n.t('copy_retry')
+        : label,
   )
   const status = $derived(
     state === 'copied'
-      ? '内容已复制'
+      ? i18n.t('copy_done')
       : state === 'failed'
-        ? '复制失败，请重试'
+        ? i18n.t('copy_failed')
         : '',
   )
 

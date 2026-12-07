@@ -3,9 +3,11 @@
   import { scroll_to_top } from '$lib/browser/scroll'
   import { scroll_activity } from '$lib/browser/scroll-activity'
   import { get_page_chrome } from '$lib/components/layout/page-chrome'
+  import { get_locale } from '$lib/i18n/context'
   import { onMount } from 'svelte'
 
   import HomeBrand from './home-brand.svelte'
+  import LanguageSwitch from './language-switch.svelte'
   import MobileNavigationPanel from './mobile-navigation-panel.svelte'
   import MobileRail from './mobile-rail.svelte'
   import RailAction from './rail-action.svelte'
@@ -17,6 +19,7 @@
   const rail_settle_delay = 1150
   const observatory_rail_delay = rail_settle_delay * 2
   const chrome = get_page_chrome()
+  const i18n = get_locale()
   let scrolling = $state(false)
   let entry_rail_ready = $state(false)
   let active_panel = $state<'navigation' | 'toc'>('navigation')
@@ -40,15 +43,17 @@
   )
   const navigation_label = $derived(
     observatory_rail_compact
-      ? '展开导航栏'
+      ? i18n.t('expand_rail')
       : navigation_open
-        ? '关闭站点导航'
-        : '打开站点导航',
+        ? i18n.t('close_site_nav')
+        : i18n.t('open_site_nav'),
   )
   const toc_icon = $derived(
     toc_open ? 'i-ri-close-line' : 'i-ri-list-unordered',
   )
-  const toc_label = $derived(toc_open ? '关闭目录' : '打开目录')
+  const toc_label = $derived(
+    toc_open ? i18n.t('close_toc') : i18n.t('open_toc'),
+  )
 
   const observe_scroll = scroll_activity({
     idle_delay: rail_settle_delay,
@@ -119,7 +124,7 @@
   <MobileRail
     visible={rail_visible}
     collapsed={rail_collapsed}
-    cells={has_toc ? 5 : 4}
+    cells={has_toc ? 6 : 5}
     {compact_control}
     bind:expanded={rail_panel_expanded}
     {panel}
@@ -127,6 +132,10 @@
     {#snippet children(toggle_panel, panel_id)}
       <RailCell>
         <HomeBrand />
+      </RailCell>
+
+      <RailCell>
+        <LanguageSwitch variant="button" />
       </RailCell>
 
       <RailCell
@@ -168,7 +177,7 @@
       >
         <RailAction
           icon="i-ri-arrow-up-line"
-          label="返回顶部"
+          label={i18n.t('back_to_top')}
           on_activate={scroll_to_top}
         />
       </RailCell>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { get_site_config } from '$lib/content/site'
+  import { get_locale } from '$lib/i18n/context'
 
   interface Props {
     href: string
@@ -8,9 +9,15 @@
 
   const { href, on_activate }: Props = $props()
   const site = get_site_config()
+  const i18n = get_locale()
 </script>
 
-<a {href} class="brand" onclick={on_activate} title="返回顶部">
+<a
+  {href}
+  class="brand"
+  onclick={on_activate}
+  title={i18n.t('back_to_top')}
+>
   <svg
     aria-hidden="true"
     class="brand-mark"
