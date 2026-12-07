@@ -8,10 +8,7 @@
   let { data }: { data: PageData } = $props()
 </script>
 
-<PageMeta
-  description={data.document.frontmatter.description}
-  title={data.document.frontmatter.title}
-/>
+<PageMeta description={data.document.frontmatter.description} />
 
 <RecentArchive
   collection_labels={data.collection_labels}

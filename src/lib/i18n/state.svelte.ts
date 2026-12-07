@@ -1,8 +1,11 @@
 import {
   default_locale,
   is_locale,
+  locale_labels,
+  locale_names,
   locale_storage_key,
   locale_tags,
+  locales,
   type Locale,
 } from './locales'
 
@@ -17,16 +20,14 @@ export const locale_state = {
 }
 
 export function set_locale(next: Locale) {
+  // The server never switches language: prerendered HTML is language-neutral in
+  // its markup and the client picks the dictionary. Keep that a guarantee.
+  if (typeof document === 'undefined') return
   current = next
   apply_document_locale()
 }
 
-export function cycle_locale() {
-  const index = locales_order.indexOf(current)
-  set_locale(locales_order[(index + 1) % locales_order.length] ?? default_locale)
-}
-
-const locales_order: Locale[] = ['zh', 'en', 'ja']
+export { locale_labels, locale_names }
 
 /** Reads the stored preference; safe to call before hydration. */
 export function restore_locale() {
@@ -37,11 +38,9 @@ export function restore_locale() {
   }
 }
 
-// Restore as soon as this module loads (i.e. at hydration start) rather than in
-// onMount, so a returning English/Japanese reader sees the switch one frame
-// earlier. Prerendered HTML is shared by every language, so the first paint
-// before hydration is always Chinese; this keeps the gap as short as possible.
-restore_locale()
+// Runs at module load (hydration start) rather than in onMount, so a returning
+// English/Japanese reader switches one frame earlier.
+if (typeof document !== 'undefined') restore_locale()
 
 export function persist_locale(next: Locale) {
   try {
@@ -64,7 +63,5 @@ function read_stored_locale(): Locale | undefined {
 export function apply_document_locale() {
   if (typeof document === 'undefined') return
   document.documentElement.lang = locale_tags[current]
+  document.documentElement.dataset.locale = current
 }
-
-/** Inline in app.html: set <html lang> before first paint to avoid a flash. */
-export const locale_boot_script = `(function(){try{var l=localStorage.getItem('${locale_storage_key}');if(l==='en'||l==='ja'||l==='zh'){document.documentElement.lang=l==='zh'?'zh-CN':l;document.documentElement.dataset.locale=l;}}catch(e){}})();`

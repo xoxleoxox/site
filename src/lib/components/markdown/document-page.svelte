@@ -14,11 +14,15 @@
 
   let { children, document }: Props = $props()
   const site = get_site_config()
+  // Assemble the title from the live locale so it follows a language switch.
+  const title = $derived(
+    site_title(site.current, document.frontmatter.title),
+  )
 </script>
 
 <PageMeta
   description={document.frontmatter.description}
-  title={site_title(site.current, document.frontmatter.title)}
+  {title}
   type="article"
 />
 

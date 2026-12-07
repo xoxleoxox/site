@@ -8,14 +8,15 @@
   } from '$lib/i18n/state.svelte'
 
   interface Props {
-    /** `page` uses a popover list; `button` cycles languages in place. */
-    variant?: 'page' | 'button'
+    /** `menu` is the desktop popover; `button` cycles languages in place. */
+    variant?: 'menu' | 'button'
   }
 
-  const { variant = 'page' }: Props = $props()
+  const { variant = 'menu' }: Props = $props()
   const i18n = get_locale()
   let open = $state(false)
   let container = $state<HTMLDivElement>()
+  let trigger = $state<HTMLButtonElement>()
 
   const current_label = $derived(locale_labels[locale_state.current])
   const next_locale = $derived(
@@ -27,11 +28,41 @@
   function choose(next: (typeof locales)[number]) {
     set_locale(next)
     persist_locale(next)
-    open = false
+    close()
   }
 
   function cycle() {
     choose(next_locale)
+  }
+
+  function close(restore_focus = false) {
+    open = false
+    if (restore_focus) trigger?.focus()
+  }
+
+  function toggle() {
+    open = !open
+  }
+
+  /**
+   * A plain menu button: Escape closes and returns focus, and the first item
+   * receives focus on open. Language options are ordinary buttons, so Tab and
+   * Enter already work without promising listbox semantics we do not implement.
+   */
+  function on_keydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && open) {
+      event.preventDefault()
+      close(true)
+      return
+    }
+
+    if (event.key === 'ArrowDown' && !open) {
+      event.preventDefault()
+      open = true
+      queueMicrotask(() => {
+        container?.querySelector<HTMLButtonElement>('.language-option')?.focus()
+      })
+    }
   }
 
   function close_on_outside(event: PointerEvent) {
@@ -39,7 +70,7 @@
     if (event.target instanceof Node && container?.contains(event.target)) {
       return
     }
-    open = false
+    close()
   }
 </script>
 
@@ -59,37 +90,39 @@
     >
   </button>
 {:else}
-  <div bind:this={container} class="language-switch">
+  <div
+    bind:this={container}
+    class="language-switch"
+    onkeydown={on_keydown}
+    role="presentation"
+  >
     <button
+      bind:this={trigger}
       type="button"
       class="language-trigger"
       aria-expanded={open}
-      aria-haspopup="listbox"
       aria-label={i18n.t('language_label')}
       title={i18n.t('language_label')}
-      onclick={() => (open = !open)}
+      onclick={toggle}
     >
       <span class="i-ri-translate-2" aria-hidden="true"></span>
       <span class="language-label">{current_label}</span>
     </button>
 
     {#if open}
-      <ul class="language-list" role="listbox" aria-label={i18n.t('language_label')}>
+      <div class="language-list" role="group" aria-label={i18n.t('language_label')}>
         {#each locales as locale}
-          <li>
-            <button
-              type="button"
-              class="language-option"
-              class:is-current={locale === locale_state.current}
-              aria-selected={locale === locale_state.current}
-              role="option"
-              onclick={() => choose(locale)}
-            >
-              {locale_labels[locale]}
-            </button>
-          </li>
+          <button
+            type="button"
+            class="language-option"
+            class:is-current={locale === locale_state.current}
+            aria-current={locale === locale_state.current ? 'true' : undefined}
+            onclick={() => choose(locale)}
+          >
+            {locale_labels[locale]}
+          </button>
         {/each}
-      </ul>
+      </div>
     {/if}
   </div>
 {/if}
@@ -139,12 +172,11 @@
     top: 100%;
     right: 0;
     z-index: 60;
+    display: grid;
     min-width: 8rem;
-    margin: 0;
     padding: 0.25rem;
     border: 1px solid var(--color-boundary);
     background-color: var(--color-paper-prime);
-    list-style: none;
   }
 
   .language-option {

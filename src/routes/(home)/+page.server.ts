@@ -8,6 +8,7 @@ import { content_dependency } from '$lib/content/hmr'
 import { read_content } from '$lib/content/query.server'
 import { entry_index } from '$lib/content/relations'
 import { home_frontmatter_schema } from '$lib/content/schema'
+import { default_locale, locales } from '$lib/i18n/locales'
 
 import type { PageServerLoad } from './$types'
 
@@ -17,6 +18,14 @@ export const load: PageServerLoad = async ({ depends }) => {
   depends(content_dependency('home'))
   entry_collections.forEach((collection) => {
     depends(content_dependency(collection))
+  })
+  // collection_labels() reads every locale's collection index, so watch those
+  // files too; otherwise editing content/en/fragment.md leaves the homepage stale.
+  locales.forEach((locale) => {
+    if (locale === default_locale) return
+    entry_collections.forEach((collection) => {
+      depends(content_dependency(`${locale}/${collection}`))
+    })
   })
 
   const [home, entries, labels] = await Promise.all([
