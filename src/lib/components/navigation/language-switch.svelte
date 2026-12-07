@@ -87,7 +87,7 @@
     <span class="language-code" aria-hidden="true"
       >{locale_state.current.toUpperCase()}</span
     >
-    <span class="i-ri-translate-2" aria-hidden="true"></span>
+    <span class="i-ri-global-line" aria-hidden="true"></span>
   </button>
 {:else}
   <div
@@ -106,7 +106,7 @@
       onclick={toggle}
     >
       <span class="language-label">{current_label}</span>
-      <span class="i-ri-translate-2" aria-hidden="true"></span>
+      <span class="i-ri-global-line" aria-hidden="true"></span>
     </button>
 
     {#if open}
