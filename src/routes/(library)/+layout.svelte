@@ -42,6 +42,8 @@
 
   $effect(() => {
     chrome.toc = page_toc
+    // A page whose only heading is its own title has nothing to navigate.
+    chrome.toc_enabled = page_toc.length > 1
   })
 </script>
 
@@ -56,7 +58,7 @@
         {@render children()}
       </PaperDeck>
     </div>
-    {#if chrome.toc.length}
+    {#if chrome.toc_enabled && chrome.toc.length}
       <TableOfContents entries={chrome.toc} />
     {/if}
   </main>

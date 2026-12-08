@@ -6,9 +6,9 @@ export interface PageChrome {
   stage_progress: number
   toc: readonly HeadingEntry[]
   /**
-   * Whether this page shows its headings as a table of contents. Set by the
-   * library layout only: the home page has headings in its prose but no rail,
-   * so tools that expose a TOC must not offer one there.
+   * Whether this page offers its headings as a table of contents. Pages whose
+   * only heading is their own title (about, kuiper) leave it false: a one-item
+   * list is noise, not navigation.
    */
   toc_enabled: boolean
 }
