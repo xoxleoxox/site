@@ -56,7 +56,11 @@
               </li>
             {/each}
             <li>
-              <a href={site_href(footer.sitemap_href)} data-sveltekit-reload
+              <a
+                href={site_href(footer.sitemap_href)}
+                data-sveltekit-reload={footer.sitemap_href.endsWith('.xml')
+                  ? ''
+                  : undefined}
                 >{footer.sitemap_label}</a
               >
             </li>
