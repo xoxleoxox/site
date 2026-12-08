@@ -3,9 +3,12 @@ import { env } from '$env/dynamic/private'
 /** Bangumi subject type for books. */
 const book_subject_type = 1
 
-/** Collection types we show: 2 = 在读 (reading), 3 = 读过 (finished). */
-const reading_type = 2
-const finished_type = 3
+/**
+ * Bangumi's CollectionType: 1 想看 / 2 看过 / 3 在看 / 4 搁置 / 5 抛弃.
+ * We only show what is currently being read and what is finished.
+ */
+const reading_type = 3
+const finished_type = 2
 
 export interface ShelfBook {
   id: number
