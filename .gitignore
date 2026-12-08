@@ -16,3 +16,8 @@ node_modules
 
 # vercel local output
 /.vercel
+
+# local secrets
+.env
+.env.*
+!.env.example

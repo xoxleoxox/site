@@ -75,11 +75,11 @@ note = "个人资料与近况。"
 title = "关于"
 
 [[menu.entries]]
-code = "Friends / 004"
-detail = "同行者与朋友"
-href = "/friends"
-note = "一些仍在创作、构建与思考的人。"
-title = "朋友"
+code = "Shelf / 004"
+detail = "正在读的和已经读完的书"
+href = "/kuiper"
+note = "同步自 Bangumi 的书籍收藏。"
+title = "柯伊伯带"
 
 [footer]
 label = "站点信息"

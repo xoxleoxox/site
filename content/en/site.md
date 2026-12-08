@@ -75,11 +75,11 @@ note = "Profile and recent status."
 title = "About"
 
 [[menu.entries]]
-code = "Friends / 004"
-detail = "Companions and friends"
-href = "/friends"
-note = "People still making, building and thinking."
-title = "Friends"
+code = "Shelf / 004"
+detail = "Books being read and books finished"
+href = "/kuiper"
+note = "Synced from a Bangumi book collection."
+title = "Kuiper Belt"
 
 [footer]
 label = "Site info"

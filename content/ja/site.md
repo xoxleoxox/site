@@ -75,11 +75,11 @@ note = "プロフィールと近況。"
 title = "このサイトについて"
 
 [[menu.entries]]
-code = "Friends / 004"
-detail = "同道の人と友人"
-href = "/friends"
-note = "いまも作り、考え続けている人たち。"
-title = "友だち"
+code = "Shelf / 004"
+detail = "読んでいる本と読み終えた本"
+href = "/kuiper"
+note = "Bangumi の書籍コレクションから同期しています。"
+title = "カイパーベルト"
 
 [footer]
 label = "サイト情報"
