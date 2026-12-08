@@ -8,31 +8,34 @@
   } from '$lib/i18n/state.svelte'
 
   interface Props {
-    /** `menu` is the desktop popover; `button` cycles languages in place. */
-    variant?: 'menu' | 'button'
+    /**
+     * `menu` is the desktop popover. `action` is a rail button that only shows
+     * an icon; the surrounding rail opens the language panel for it.
+     */
+    variant?: 'menu' | 'action'
+    /** Required for `action`: click handler supplied by the rail. */
+    on_activate?: () => void
+    expanded?: boolean
+    controls?: string
   }
 
-  const { variant = 'menu' }: Props = $props()
+  const {
+    variant = 'menu',
+    on_activate,
+    expanded,
+    controls,
+  }: Props = $props()
   const i18n = get_locale()
   let open = $state(false)
   let container = $state<HTMLDivElement>()
   let trigger = $state<HTMLButtonElement>()
 
   const current_label = $derived(locale_labels[locale_state.current])
-  const next_locale = $derived(
-    locales[(locales.indexOf(locale_state.current) + 1) % locales.length] ??
-      locales[0],
-  )
-  const next_label = $derived(locale_names[locale_state.current][next_locale])
 
   function choose(next: (typeof locales)[number]) {
     set_locale(next)
     persist_locale(next)
     close()
-  }
-
-  function cycle() {
-    choose(next_locale)
   }
 
   function close(restore_focus = false) {
@@ -76,17 +79,16 @@
 
 <svelte:window onpointerdown={close_on_outside} />
 
-{#if variant === 'button'}
+{#if variant === 'action'}
   <button
     type="button"
-    class="language-cycle"
-    aria-label={i18n.t('language_switch', { language: next_label })}
-    title={i18n.t('language_switch', { language: next_label })}
-    onclick={cycle}
+    aria-controls={controls}
+    aria-expanded={expanded}
+    aria-label={i18n.t('language_label')}
+    class="language-action"
+    title={`${i18n.t('language_label')}：${current_label}`}
+    onclick={on_activate}
   >
-    <span class="language-code" aria-hidden="true"
-      >{locale_state.current.toUpperCase()}</span
-    >
     <span class="i-ri-global-line" aria-hidden="true"></span>
   </button>
 {:else}
@@ -218,7 +220,9 @@
     outline-offset: -2px;
   }
 
-  .language-cycle {
+  /* Rail button: one icon, same geometry as the neighbouring rail actions. */
+  .language-action {
+    box-sizing: border-box;
     display: grid;
     width: 100%;
     height: 100%;
@@ -227,45 +231,52 @@
     cursor: pointer;
     border: 0;
     color: inherit;
-    background: transparent;
-    font-size: 0.5625rem;
-    font-weight: 600;
-    grid-auto-flow: column;
+    background-color: transparent;
     place-items: center;
-    gap: 0.125rem;
     transition:
       background-color var(--dur-micro) var(--ease-out),
       color var(--dur-micro) var(--ease-out);
   }
 
-  .language-cycle span[class^='i-'] {
-    width: 0.75rem;
-    height: 0.75rem;
+  .language-action span[class^='i-'] {
+    width: 1rem;
+    height: 1rem;
     opacity: 0.72;
-  }
-
-  .language-code {
-    font-size: 0.5rem;
-    letter-spacing: 0.06em;
-    line-height: 1;
+    transition: opacity var(--dur-micro) var(--ease-out);
   }
 
   @media (hover: hover) {
-    .language-cycle:hover {
+    .language-action:hover {
+      color: var(--color-paper-prime);
+      background-color: var(--color-text);
+    }
+
+    .language-action:hover span[class^='i-'] {
+      opacity: 1;
+    }
+
+    .language-action:active {
       color: var(--color-paper-prime);
       background-color: var(--color-text);
     }
   }
 
-  .language-cycle:focus-visible {
+  .language-action:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: -2px;
+  }
+
+  @media (width < 40rem) {
+    .language-action {
+      -webkit-tap-highlight-color: transparent;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .language-trigger,
     .language-option,
-    .language-cycle {
+    .language-action,
+    .language-action span[class^='i-'] {
       transition-duration: 1ms;
     }
   }

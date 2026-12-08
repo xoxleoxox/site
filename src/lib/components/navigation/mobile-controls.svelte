@@ -7,6 +7,7 @@
   import { onMount } from 'svelte'
 
   import HomeBrand from './home-brand.svelte'
+  import LanguagePanel from './language-panel.svelte'
   import LanguageSwitch from './language-switch.svelte'
   import MobileNavigationPanel from './mobile-navigation-panel.svelte'
   import MobileRail from './mobile-rail.svelte'
@@ -22,7 +23,9 @@
   const i18n = get_locale()
   let scrolling = $state(false)
   let entry_rail_ready = $state(false)
-  let active_panel = $state<'navigation' | 'toc'>('navigation')
+  type RailPanel = 'language' | 'navigation' | 'toc'
+
+  let active_panel = $state<RailPanel>('navigation')
   let observatory_rail_expanded = $state(false)
   let rail_panel_expanded = $state(false)
   const rail_visible = $derived(chrome.content_active || entry_rail_ready)
@@ -38,6 +41,9 @@
     rail_panel_expanded && active_panel === 'navigation',
   )
   const toc_open = $derived(rail_panel_expanded && active_panel === 'toc')
+  const language_open = $derived(
+    rail_panel_expanded && active_panel === 'language',
+  )
   const navigation_icon = $derived(
     rail_collapsed ? 'i-ri-expand-diagonal-s-line' : 'i-ri-compass-line',
   )
@@ -74,7 +80,7 @@
   })
 
   function toggle_rail_panel(
-    panel: 'navigation' | 'toc',
+    panel: RailPanel,
     toggle: () => void,
   ) {
     if (active_panel !== panel) {
@@ -98,6 +104,10 @@
     toggle_rail_panel('toc', toggle)
   }
 
+  function toggle_language(toggle: () => void) {
+    toggle_rail_panel('language', toggle)
+  }
+
   onMount(() => {
     if (reduced_motion.current) {
       entry_rail_ready = true
@@ -113,7 +123,9 @@
 </script>
 
 {#snippet panel(close: () => void)}
-  {#if active_panel === 'toc' && has_toc}
+  {#if active_panel === 'language'}
+    <LanguagePanel on_close={close} />
+  {:else if active_panel === 'toc' && has_toc}
     <TableOfContentsPanel entries={chrome.toc} on_close={close} />
   {:else}
     <MobileNavigationPanel on_close={close} />
@@ -135,7 +147,12 @@
       </RailCell>
 
       <RailCell>
-        <LanguageSwitch variant="button" />
+        <LanguageSwitch
+          controls={panel_id}
+          expanded={language_open}
+          on_activate={() => toggle_language(toggle_panel)}
+          variant="action"
+        />
       </RailCell>
 
       <RailCell
