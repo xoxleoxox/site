@@ -30,14 +30,13 @@ export async function all_entry_entries(): Promise<CollectionEntry[]> {
 export async function entry_links(): Promise<EntryLink[]> {
   const groups = await Promise.all(
     entry_collections.map(async (collection) => {
-      const [document, entries] = await Promise.all([
-        collection_document(collection),
+      const [titles, entries] = await Promise.all([
+        collection_titles(collection),
         collection_entries(collection),
       ])
-      const label = document.frontmatter.title
 
       return entries.map((entry) => ({
-        collection: label,
+        collection: titles,
         href: entry_path(collection, entry.id),
         id: `${collection}/${entry.id}`,
         published: entry.frontmatter.published,
@@ -85,6 +84,23 @@ async function localized_collection_document(
 }
 
 export type { CollectionLabel }
+
+/**
+ * Collection titles per locale. The footer's recent-signals list shows the
+ * collection name next to an entry, and that name has to follow the UI
+ * language like everything else around it.
+ */
+async function collection_titles(
+  collection: EntryCollection,
+): Promise<Localized<string>> {
+  const documents = await Promise.all(
+    locales.map((locale) => localized_collection_document(collection, locale)),
+  )
+
+  return Object.fromEntries(
+    locales.map((locale, index) => [locale, documents[index]!.frontmatter.title]),
+  ) as Localized<string>
+}
 
 export async function collection_labels(): Promise<
   Record<EntryCollection, Localized<CollectionLabel>>

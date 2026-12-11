@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { EntryLink } from '$lib/content/entries'
+  import { pick_localized } from '$lib/content/localized'
   import type { SiteConfig } from '$lib/content/schema'
   import { site_href } from '$lib/navigation/path'
   import { flip } from 'svelte/animate'
@@ -90,7 +91,9 @@
         out:fly={text_refresh_out}
         style:--signal-opacity={1 - index * 0.3}
       >
-        <span class="signal-collection">{signal.entry.collection}</span>
+        <span class="signal-collection"
+          >{pick_localized(signal.entry.collection)}</span
+        >
         <span class="signal-title">{signal.entry.title}</span>
       </a>
     {/each}

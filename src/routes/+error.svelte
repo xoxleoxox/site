@@ -1,13 +1,15 @@
 <script lang="ts">
   import { page } from '$app/state'
   import PageMeta from '$lib/components/layout/page-meta.svelte'
-  import { get_site_config } from '$lib/content/site'
-  import { get_locale } from '$lib/i18n/context'
+  import { try_get_site_config } from '$lib/content/site'
+  import { try_get_locale } from '$lib/i18n/context'
   import { site_href } from '$lib/navigation/path'
 
   let { status = 500 }: { status?: number } = $props()
-  const i18n = get_locale()
-  const site = get_site_config()
+  // The root layout sets these contexts. If its own load failed, it never ran,
+  // so fall back to defaults rather than letting the error page 500 itself.
+  const i18n = try_get_locale()
+  const site = try_get_site_config()
   // `page.status` is authoritative here; the prop can arrive as the default
   // while the thrown error already carries the real status.
   const http_status = $derived(page.status || status)

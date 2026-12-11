@@ -1,3 +1,4 @@
+import type { Localized } from './localized'
 import type { ContentEntry, EntryFrontmatter } from './schema'
 
 export const entry_collections = ['records', 'fragment'] as const
@@ -9,7 +10,8 @@ export type CollectionEntry = ContentEntry<EntryFrontmatter> & {
 }
 
 export interface EntryLink {
-  collection: string
+  /** Collection title per locale, so the footer can follow the UI language. */
+  collection: Localized<string>
   href: string
   id: string
   title: string

@@ -29,7 +29,16 @@ export function set_locale(next: Locale) {
 
 export { locale_labels, locale_names }
 
-/** Reads the stored preference; safe to call before hydration. */
+/**
+ * Reads the stored preference and applies it.
+ *
+ * Deliberately *not* run at module load: the prerendered HTML carries the
+ * default language, so switching before hydration makes the first client
+ * render disagree with the DOM (Svelte patches it, but attribute fixes and dev
+ * warnings are not worth one frame). The root layout calls this in `onMount`,
+ * after hydration, and accepts one frame of the default language — `app.html`
+ * already sets `<html lang>` from the same stored value.
+ */
 export function restore_locale() {
   const stored = read_stored_locale()
   if (stored && stored !== current) {
@@ -37,10 +46,6 @@ export function restore_locale() {
     apply_document_locale()
   }
 }
-
-// Runs at module load (hydration start) rather than in onMount, so a returning
-// English/Japanese reader switches one frame earlier.
-if (typeof document !== 'undefined') restore_locale()
 
 export function persist_locale(next: Locale) {
   try {

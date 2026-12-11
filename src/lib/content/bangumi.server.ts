@@ -37,6 +37,12 @@ interface CollectionItem {
 
 const user_agent = 'xoxleoxox-site/1.0 (+https://kessoku.bond)'
 
+/** Bangumi occasionally stalls after accepting the connection. */
+const request_timeout = 8000
+
+/** Page size for collection paging; also the "last page" signal. */
+const page_size = 50
+
 function progress_label(item: CollectionItem) {
   const subject = item.subject ?? {}
   const volume = item.vol_status ?? 0
@@ -65,22 +71,45 @@ function to_book(item: CollectionItem): ShelfBook {
   }
 }
 
-async function bangumi_get<T>(path: string, token: string, params?: Record<string, string>) {
+async function bangumi_get<T>(
+  path: string,
+  token: string,
+  params?: Record<string, string>,
+) {
   const url = new URL(`https://api.bgm.tv${path}`)
   for (const [key, value] of Object.entries(params ?? {})) {
     url.searchParams.set(key, value)
   }
 
+  // Bangumi occasionally accepts the connection and then stalls. Without a
+  // deadline the whole build would hang until the platform kills it.
   const response = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
       'User-Agent': user_agent,
     },
+    signal: AbortSignal.timeout(request_timeout),
   })
   if (!response.ok) {
-    throw new Error(`Bangumi ${path} → ${response.status} ${response.statusText}`)
+    throw new Error(
+      `Bangumi ${path} → ${response.status} ${response.statusText}`,
+    )
   }
   return (await response.json()) as T
+}
+
+/** One retry: a single lost packet should not fail a daily build. */
+async function bangumi_get_with_retry<T>(
+  path: string,
+  token: string,
+  params?: Record<string, string>,
+) {
+  try {
+    return await bangumi_get<T>(path, token, params)
+  } catch (error) {
+    console.warn(`[bangumi] ${path} failed, retrying once:`, error)
+    return await bangumi_get<T>(path, token, params)
+  }
 }
 
 async function fetch_collections(username: string, token: string) {
@@ -88,20 +117,22 @@ async function fetch_collections(username: string, token: string) {
   let offset = 0
 
   for (;;) {
-    const page = await bangumi_get<{ data?: CollectionItem[]; total?: number }>(
-      `/v0/users/${encodeURIComponent(username)}/collections`,
-      token,
-      {
-        limit: '50',
-        offset: String(offset),
-        subject_type: String(book_subject_type),      },
-    )
+    const page = await bangumi_get_with_retry<{
+      data?: CollectionItem[]
+      total?: number
+    }>(`/v0/users/${encodeURIComponent(username)}/collections`, token, {
+      limit: String(page_size),
+      offset: String(offset),
+      subject_type: String(book_subject_type),
+    })
 
     const batch = page.data ?? []
     items.push(...batch)
     offset += batch.length
 
-    if (batch.length === 0 || offset >= (page.total ?? 0)) break
+    // Stop when the page is short: `total` is not guaranteed to come back, and
+    // trusting it would silently truncate the shelf at one page.
+    if (batch.length < page_size) break
   }
 
   return items
@@ -111,40 +142,41 @@ async function fetch_collections(username: string, token: string) {
  * Reads the bookshelf from Bangumi. The access token stays in the environment
  * and never reaches the client: this runs at build time only.
  *
- * Running without a token is allowed so the public repo still builds for
- * contributors; the page then says the shelf is unavailable instead of
- * pretending to show cached data.
+ * A missing token is allowed so the public repo still builds for contributors;
+ * the page then says the shelf is unavailable.
+ *
+ * A failed request is *not* allowed to publish an empty shelf, because the page
+ * is prerendered: an empty result would overwrite good data on the live site
+ * and nobody would notice, since the page still returns 200. Failing the build
+ * leaves the previous deployment serving the last good shelf instead.
  */
 export async function bangumi_shelf(): Promise<Shelf> {
   const token = env.BANGUMI_TOKEN?.trim()
   if (!token) return { finished: [], reading: [], stale: true }
 
-  try {
-    const me = await bangumi_get<{ username?: string; nickname?: string }>(
-      '/v0/me',
-      token,
-    )
-    const username = me.username
-    if (!username) throw new Error('Bangumi /v0/me returned no username')
+  const me = await bangumi_get_with_retry<{
+    username?: string
+    nickname?: string
+  }>('/v0/me', token)
+  const username = me.username
+  if (!username) {
+    throw new Error('Bangumi /v0/me returned no username')
+  }
 
-    const items = await fetch_collections(username, token)
-    const pick = (type: number) =>
-      items
-        .filter((item) => item.type === type)
-        .map(to_book)
-        .sort((left, right) =>
-          (right.updated ?? '').localeCompare(left.updated ?? ''),
-        )
+  const items = await fetch_collections(username, token)
+  const pick = (type: number) =>
+    items
+      .filter((item) => item.type === type)
+      .map(to_book)
+      .sort((left, right) =>
+        (right.updated ?? '').localeCompare(left.updated ?? ''),
+      )
 
-    return {
-      finished: pick(finished_type),
-      reading: pick(reading_type),
-      stale: false,
-      synced_at: new Date().toISOString(),
-      username,
-    }
-  } catch (error) {
-    console.warn('[bangumi] shelf fetch failed:', error)
-    return { finished: [], reading: [], stale: true, username: undefined }
+  return {
+    finished: pick(finished_type),
+    reading: pick(reading_type),
+    stale: false,
+    synced_at: new Date().toISOString(),
+    username,
   }
 }

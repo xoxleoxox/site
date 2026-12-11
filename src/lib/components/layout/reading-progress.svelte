@@ -1,6 +1,5 @@
 <script lang="ts">
   import { get_page_chrome } from '$lib/components/layout/page-chrome'
-  import { get_locale } from '$lib/i18n/context'
 
   interface Props {
     /** The article element the progress bar tracks. */
@@ -9,7 +8,6 @@
 
   let { target }: Props = $props()
   const chrome = get_page_chrome()
-  const i18n = get_locale()
   let progress = $state(0)
   let visible = $state(false)
 
@@ -61,25 +59,22 @@
     }
   })
 
-  const label = $derived(i18n.t('reading_progress'))
-  const percent = $derived(Math.round(progress * 100))
 </script>
 
+<!--
+  Decorative: this tracks scroll position, which changes continuously. Exposing
+  it as a progressbar would make a screen reader re-announce on every scroll,
+  and the ancestor `aria-hidden` would strip the semantics anyway. The visible
+  progress is a convenience for sighted readers; the article's own headings
+  carry the structure.
+-->
 <div
   class="reading-progress"
   class:is-visible={visible}
   style:--reading-progress={progress}
   aria-hidden="true"
 >
-  <div
-    class="reading-progress-fill"
-    role="progressbar"
-    aria-label={label}
-    aria-valuemin="0"
-    aria-valuemax="100"
-    aria-valuenow={percent}
-    aria-valuetext={`${percent}%`}
-  ></div>
+  <div class="reading-progress-fill"></div>
 </div>
 
 <style>
