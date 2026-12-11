@@ -8,6 +8,8 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "check": "svelte-check --incremental",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "sync": "svelte-kit sync",
     "dev": "vite dev",
     "build": "vite build",
@@ -42,7 +44,8 @@
     "typescript": "catalog:x",
     "unocss": "catalog:f",
     "valibot": "catalog:f",
-    "vite": "catalog:f"
+    "vite": "catalog:f",
+    "vitest": "^4.1.12"
   },
   "devEngines": {
     "packageManager": {
