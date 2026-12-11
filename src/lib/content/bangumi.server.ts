@@ -1,6 +1,12 @@
 import { env } from '$env/dynamic/private'
 
-/** Bangumi subject type for books. */
+import type { Shelf, ShelfBook } from './shelf'
+
+export type { Shelf, ShelfBook } from './shelf'
+
+/**
+ * Bangumi subject type for books.
+ */
 const book_subject_type = 1
 
 /**
@@ -9,28 +15,6 @@ const book_subject_type = 1
  */
 const reading_type = 3
 const finished_type = 2
-
-export interface ShelfBook {
-  id: number
-  title: string
-  original_title: string
-  cover?: string
-  date?: string
-  rating?: number
-  progress?: string
-  updated?: string
-}
-
-export interface Shelf {
-  reading: ShelfBook[]
-  finished: ShelfBook[]
-  /** ISO timestamp of the fetch, so the page can say how fresh it is. */
-  synced_at?: string
-  /** True when the token is missing or Bangumi failed; the page then says so. */
-  stale: boolean
-  /** Bangumi profile the shelf belongs to. */
-  username?: string
-}
 
 interface CollectionSubject {
   name?: string
@@ -110,8 +94,7 @@ async function fetch_collections(username: string, token: string) {
       {
         limit: '50',
         offset: String(offset),
-        subject_type: String(book_subject_type),
-      },
+        subject_type: String(book_subject_type),      },
     )
 
     const batch = page.data ?? []
@@ -127,6 +110,10 @@ async function fetch_collections(username: string, token: string) {
 /**
  * Reads the bookshelf from Bangumi. The access token stays in the environment
  * and never reaches the client: this runs at build time only.
+ *
+ * Running without a token is allowed so the public repo still builds for
+ * contributors; the page then says the shelf is unavailable instead of
+ * pretending to show cached data.
  */
 export async function bangumi_shelf(): Promise<Shelf> {
   const token = env.BANGUMI_TOKEN?.trim()
@@ -158,6 +145,6 @@ export async function bangumi_shelf(): Promise<Shelf> {
     }
   } catch (error) {
     console.warn('[bangumi] shelf fetch failed:', error)
-    return { finished: [], reading: [], stale: true }
+    return { finished: [], reading: [], stale: true, username: undefined }
   }
 }

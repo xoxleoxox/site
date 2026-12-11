@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ShelfBook } from '$lib/content/bangumi.server'
+  import type { ShelfBook } from '$lib/content/shelf'
   import { get_locale } from '$lib/i18n/context'
 
   interface Props {
