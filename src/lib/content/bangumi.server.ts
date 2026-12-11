@@ -43,6 +43,21 @@ const request_timeout = 8000
 /** Page size for collection paging; also the "last page" signal. */
 const page_size = 50
 
+/** Bangumi sends empty strings for missing fields; treat those as absent. */
+function optional_text(value: string | undefined) {
+  return value?.trim() ? value : undefined
+}
+
+/** Picks the first non-empty string, so a blank field never wins over a filled one. */
+function first_text(...values: (string | undefined)[]) {
+  return values.find((value) => value?.trim()) ?? ''
+}
+
+function cover_of(images: CollectionSubject['images']) {
+  if (!images) return undefined
+  return images.large ?? images.common ?? images.medium ?? undefined
+}
+
 function progress_label(item: CollectionItem) {
   const subject = item.subject ?? {}
   const volume = item.vol_status ?? 0
@@ -57,17 +72,17 @@ function progress_label(item: CollectionItem) {
 
 function to_book(item: CollectionItem): ShelfBook {
   const subject = item.subject ?? {}
-  const images = subject.images ?? {}
+  const progress = progress_label(item)
 
   return {
-    cover: images.large ?? images.common ?? images.medium ?? undefined,
-    date: subject.date || undefined,
+    cover: cover_of(subject.images),
+    date: optional_text(subject.date),
     id: item.subject_id,
     original_title: subject.name ?? '',
-    progress: progress_label(item) || undefined,
+    progress: optional_text(progress),
     rating: item.rate && item.rate > 0 ? item.rate : undefined,
-    title: subject.name_cn || subject.name || '',
-    updated: item.updated_at || undefined,
+    title: first_text(subject.name_cn, subject.name),
+    updated: optional_text(item.updated_at),
   }
 }
 
@@ -117,6 +132,9 @@ async function fetch_collections(username: string, token: string) {
   let offset = 0
 
   for (;;) {
+    // Paging is inherently sequential: the next request's offset depends on how
+    // many items this one returned.
+    // oxlint-disable-next-line no-await-in-loop
     const page = await bangumi_get_with_retry<{
       data?: CollectionItem[]
       total?: number
@@ -158,7 +176,7 @@ export async function bangumi_shelf(): Promise<Shelf> {
     username?: string
     nickname?: string
   }>('/v0/me', token)
-  const username = me.username
+  const { username } = me
   if (!username) {
     throw new Error('Bangumi /v0/me returned no username')
   }

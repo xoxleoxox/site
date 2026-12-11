@@ -74,18 +74,23 @@
     media_state = 'failed'
   }
 
-  function open_lightbox() {
-    if (!lightbox || lightbox.open) return
-
+  /** Every frame image in the article, so the lightbox can page through them. */
+  function collect_siblings() {
     const root = image?.closest('.comark-content') ?? image?.closest('article')
     const found = root
       ? Array.from(root.querySelectorAll<HTMLImageElement>('.media-frame img'))
       : []
-
-    // 加载失败的图不参与切换（当前这张除外，否则点它会没有落点）
-    siblings = (found.length > 0 ? found : image ? [image] : []).filter(
+    // A broken image has nothing to show, but the one being opened must stay:
+    // otherwise clicking it would land nowhere.
+    return (found.length > 0 ? found : image ? [image] : []).filter(
       (candidate) => candidate === image || candidate.naturalWidth > 0,
     )
+  }
+
+  function open_lightbox() {
+    if (!lightbox || lightbox.open) return
+
+    siblings = collect_siblings()
 
     const index = image ? siblings.indexOf(image) : -1
     active_index = index >= 0 ? index : 0

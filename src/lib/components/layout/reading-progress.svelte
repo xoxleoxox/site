@@ -36,9 +36,9 @@
     let frame: number | undefined
     const update = () => {
       frame = undefined
-      const next = read(target)
-      progress = next.progress
-      visible = next.visible && chrome.content_active
+      const { progress: next_progress, visible: next_visible } = read(target)
+      progress = next_progress
+      visible = next_visible && chrome.content_active
     }
     const schedule = () => {
       if (frame !== undefined) return

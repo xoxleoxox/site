@@ -5,7 +5,6 @@ import {
   locale_names,
   locale_storage_key,
   locale_tags,
-  locales,
   type Locale,
 } from './locales'
 

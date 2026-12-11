@@ -24,7 +24,9 @@ async function read_site(locale: Locale) {
 
 export const load: LayoutServerLoad = async ({ depends, url }) => {
   depends(content_dependency('site'))
-  locales.forEach((locale) => depends(content_dependency(`${locale}/site`)))
+  locales.forEach((locale) => {
+    depends(content_dependency(`${locale}/site`))
+  })
 
   const [sites, footer_entries, footer_qr] = await Promise.all([
     Promise.all(locales.map(read_site)).then(

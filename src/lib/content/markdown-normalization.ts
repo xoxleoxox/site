@@ -18,7 +18,7 @@ const latin = /[A-Za-z0-9]/
 const cjk_punctuation = /[，。！？；：、（）【】《》〈〉「」『』]/u
 const component_name = /^[a-z$][\w$-]*$/i
 const component_boundary =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u2010-\u206f\u3001-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65\s*_~\[]/u
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u2010-\u206f\u3001-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65\s*_~[]/u
 
 function edge(character: string | undefined): Edge {
   if (!character) return undefined
@@ -28,7 +28,9 @@ function edge(character: string | undefined): Edge {
 }
 
 function visible_edges(value: string): Edges {
-  const characters = [...value.trim()]
+  // Code points, not grapheme clusters: edge detection only needs to tell Han,
+  // kana and Latin apart, and none of those combine into clusters.
+  const characters = Array.from(value.trim())
 
   function find_edge(start: number, step: -1 | 1) {
     for (
@@ -53,7 +55,7 @@ function token_edges(tokens: Token[]): Edges {
 
   for (const token of tokens) {
     start ??= token.start
-    if (token.end) end = token.end
+    end = token.end ?? end
   }
 
   return { end, start }
@@ -149,8 +151,9 @@ function read_link(source: string, start: number) {
   if (source[label_start] !== '[') return undefined
 
   const label_end = closing_bracket(source, label_start)
-  if (label_end === undefined || source[label_end + 1] !== '(')
+  if (label_end === undefined || source[label_end + 1] !== '(') {
     return undefined
+  }
 
   const destination_end = closing_parenthesis(source, label_end + 1)
   if (destination_end === undefined) return undefined
@@ -218,20 +221,81 @@ function normalize_text(value: string) {
     )
 }
 
+/** Skips spaces and tabs from `from`, returning the first other offset. */
+function skip_blanks(line: string, from: number) {
+  let index = from
+  while (/[ \t]/.test(line[index] ?? '')) index += 1
+  return index
+}
+
 function standalone_component_line(line: string) {
   const leading = line.match(/^[ \t]*/)?.[0].length ?? 0
   if (line[leading] !== '[') return line
 
-  let start = leading + 1
-  while (/[ \t]/.test(line[start] ?? '')) start += 1
+  const start = skip_blanks(line, leading + 1)
   const component = read_component(line, start)
   if (!component) return line
 
-  let end = component.end
-  while (/[ \t]/.test(line[end] ?? '')) end += 1
+  const end = skip_blanks(line, component.end)
   if (line[end] !== ']' || line.slice(end + 1).trim()) return line
 
   return `${line.slice(0, leading)}${line.slice(start, component.end)}${line.slice(end + 1)}`
+}
+
+/** A CJK/Latin pair needs a space between them so the two scripts stay legible. */
+function cjk_latin_boundary(left: Edge, right: Edge) {
+  return (
+    (left === 'cjk' && right === 'latin') ||
+    (left === 'latin' && right === 'cjk')
+  )
+}
+
+/** Punctuation and CJK-to-CJK pairs must not be separated by a space. */
+function closed_boundary(left: Edge, right: Edge) {
+  return (
+    left === 'punctuation' ||
+    right === 'punctuation' ||
+    (left === 'cjk' && right === 'cjk')
+  )
+}
+
+/**
+ * What to do with the whitespace that already sits between two tokens.
+ * `trim` removes it, `trim-space` replaces it with exactly one space.
+ */
+type Boundary = 'none' | 'space' | 'trim' | 'trim-space'
+
+function boundary_action(
+  left: Edge,
+  right: Edge,
+  has_space: boolean,
+): Boundary {
+  if (!left || !right) return 'none'
+
+  const wanted = cjk_latin_boundary(left, right)
+  if (!has_space) return wanted ? 'space' : 'none'
+  if (closed_boundary(left, right)) return 'trim'
+  return wanted ? 'trim-space' : 'none'
+}
+
+/**
+ * Comark's own delimiter tokens carry spacing that would double up around CJK
+ * text, so they get the same one-space treatment.
+ */
+function parser_boundary_action(
+  token: Token,
+  preceding: Token | undefined,
+  left: Edge,
+  right: Edge,
+  enabled: boolean,
+): Boundary {
+  if (!enabled) return 'none'
+
+  const opens_at_cjk = token.delimiter && left === 'cjk' && is_cjk_edge(right)
+  const closes_at_cjk =
+    preceding?.delimiter && is_cjk_edge(preceding.end) && right === 'cjk'
+
+  return opens_at_cjk || closes_at_cjk ? 'trim-space' : 'none'
 }
 
 function join(tokens: Token[], parser_spacing = false) {
@@ -239,55 +303,27 @@ function join(tokens: Token[], parser_spacing = false) {
   let previous: Edge
 
   for (const [index, token] of tokens.entries()) {
-    let raw = token.raw
+    let { raw } = token
     const next = token.start
     const preceding = tokens[index - 1]
     const has_boundary_space = /[ \t]$/.test(output) || /^[ \t]/.test(raw)
 
-    if (previous && next && has_boundary_space) {
-      const no_space =
-        previous === 'punctuation' ||
-        next === 'punctuation' ||
-        (previous === 'cjk' && next === 'cjk')
-      const needs_space =
-        (previous === 'cjk' && next === 'latin') ||
-        (previous === 'latin' && next === 'cjk')
+    const boundary = boundary_action(previous, next, has_boundary_space)
+    const parser_boundary = parser_boundary_action(
+      token,
+      preceding,
+      previous,
+      next,
+      parser_spacing,
+    )
+    const single_space = boundary === 'trim-space' || parser_boundary === 'trim-space'
+    const trim = single_space || boundary === 'trim'
 
-      if (no_space || needs_space) {
-        output = output.replace(/[ \t]+$/, '')
-        raw = raw.replace(/^[ \t]+/, '')
-        if (needs_space) output += ' '
-      }
-    } else if (
-      previous &&
-      next &&
-      ((previous === 'cjk' && next === 'latin') ||
-        (previous === 'latin' && next === 'cjk'))
-    ) {
-      output += ' '
-    }
-
-    if (
-      parser_spacing &&
-      token.delimiter &&
-      previous === 'cjk' &&
-      is_cjk_edge(next)
-    ) {
+    if (trim) {
       output = output.replace(/[ \t]+$/, '')
       raw = raw.replace(/^[ \t]+/, '')
-      output += ' '
     }
-
-    if (
-      parser_spacing &&
-      preceding?.delimiter &&
-      is_cjk_edge(preceding.end) &&
-      next === 'cjk'
-    ) {
-      output = output.replace(/[ \t]+$/, '')
-      raw = raw.replace(/^[ \t]+/, '')
-      output += ' '
-    }
+    if (single_space || boundary === 'space') output += ' '
 
     output += raw
     previous = token.end ?? previous
@@ -432,10 +468,26 @@ function node_edges(node: Node): { end: Edge; start: Edge } {
   for (const child of children) {
     const edges = node_edges(child)
     start ??= edges.start
-    if (edges.end) end = edges.end
+    end = edges.end ?? end
   }
 
   return { end, start }
+}
+
+const spacing_tags = ['del', 'em', 'strong']
+
+function trim_before(nodes: Node[], index: number, edges: Edges) {
+  const before = nodes[index - 1]
+  if (typeof before !== 'string') return
+  if (node_edges(before).end !== 'cjk' || !is_cjk_edge(edges.start)) return
+  nodes[index - 1] = before.replace(/[ \t]+$/, '')
+}
+
+function trim_after(nodes: Node[], index: number, edges: Edges) {
+  const after = nodes[index + 1]
+  if (typeof after !== 'string') return
+  if (!is_cjk_edge(edges.end) || node_edges(after).start !== 'cjk') return
+  nodes[index + 1] = after.replace(/^[ \t]+/, '')
 }
 
 function trim_parser_spacing(nodes: Node[], start = 0) {
@@ -447,31 +499,13 @@ function trim_parser_spacing(nodes: Node[], start = 0) {
 
   for (let index = start; index < nodes.length; index += 1) {
     const node = nodes[index]
-    if (
-      typeof node === 'string' ||
-      !['del', 'em', 'strong'].includes(node[0] ?? '')
-    ) {
+    if (typeof node === 'string' || !spacing_tags.includes(node[0] ?? '')) {
       continue
     }
 
     const edges = node_edges(node)
-    const before = nodes[index - 1]
-    if (
-      typeof before === 'string' &&
-      node_edges(before).end === 'cjk' &&
-      is_cjk_edge(edges.start)
-    ) {
-      nodes[index - 1] = before.replace(/[ \t]+$/, '')
-    }
-
-    const after = nodes[index + 1]
-    if (
-      typeof after === 'string' &&
-      is_cjk_edge(edges.end) &&
-      node_edges(after).start === 'cjk'
-    ) {
-      nodes[index + 1] = after.replace(/^[ \t]+/, '')
-    }
+    trim_before(nodes, index, edges)
+    trim_after(nodes, index, edges)
   }
 }
 
